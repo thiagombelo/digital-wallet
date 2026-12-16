@@ -1,3 +1,3 @@
 export abstract class DomainEvent {
-    abstract type: string;
+    abstract readonly type: string;
 }
