@@ -11,12 +11,17 @@ export  abstract class RootAggregate {
         this.#newEvents = [];
     }
 
-    public get id(){
+    public get id(): string{
         return this.#id;
     }
 
-    public get version(){
+    public get version(): number{
     return this.#version;
+    }
+
+    public get newEvents(): readonly DomainEvent[]{
+        let newList = [...this.#newEvents];
+        return newList;
     }
 
     protected abstract apply(event: DomainEvent): void;
@@ -24,5 +29,10 @@ export  abstract class RootAggregate {
     protected record(event: DomainEvent){
         this.apply(event);
         this.#newEvents.push(event);
+    }
+
+    public markEventsAsCommitted() {
+        this.#version = this.version + this.#newEvents.length;
+        this.#newEvents = []; 
     }
 }
