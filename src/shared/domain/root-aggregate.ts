@@ -16,7 +16,7 @@ export  abstract class RootAggregate {
     }
 
     public get version(): number{
-    return this.#version;
+        return this.#version;
     }
 
     public get newEvents(): readonly DomainEvent[]{
