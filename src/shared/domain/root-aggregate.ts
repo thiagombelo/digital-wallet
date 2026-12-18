@@ -18,4 +18,11 @@ export  abstract class RootAggregate {
     public get version(){
     return this.#version;
     }
+
+    protected abstract apply(event: DomainEvent): void;
+
+    protected record(event: DomainEvent){
+        this.apply(event);
+        this.#newEvents.push(event);
+    }
 }
