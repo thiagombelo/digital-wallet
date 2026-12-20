@@ -35,4 +35,12 @@ export  abstract class RootAggregate {
         this.#version = this.version + this.#newEvents.length;
         this.#newEvents = []; 
     }
+
+    public loadFromHistory(events: readonly DomainEvent[]) {
+        if(this.#version !== 0 || this.#newEvents.length > 0) throw new Error("Cannot load history into a non-pristine aggregate");
+        for(const event of events) {
+            this.apply(event);
+            this.#version += 1;
+        }
+    }
 }
