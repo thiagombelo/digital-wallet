@@ -12,7 +12,7 @@ export class Account extends RootAggregate {
 
     protected apply(event: DomainEvent): void {
         if(event instanceof MoneyDeposited){
-            this.#balance += event.centsAmount
+            this.#balance += event.centsAmount;
         }
     }
 
