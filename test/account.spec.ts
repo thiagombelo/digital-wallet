@@ -14,4 +14,19 @@ describe("Account", () => {
         expect(testAccount.balance).toBe(3500);
         expect(testAccount.version).toBe(2);
     });
+    it("Should create a valid deposit", () => {
+        testAccount.deposit(2000);
+        expect(testAccount.balance).toBe(2000);
+        expect(testAccount.version).toBe(0);
+        expect(testAccount.newEvents[0]).toBeInstanceOf(MoneyDeposited);
+        expect(testAccount.newEvents[0]).toMatchObject({
+            type: "MoneyDeposited",
+            centsAmount: 2000,
+        });
+    });
+    it.each([0, -5, NaN, 3.5])("should deny the deposit of %p", (amount) => {
+        expect(() => testAccount.deposit(amount)).toThrow();
+        expect(testAccount.newEvents.length).toBe(0);
+        expect(testAccount.balance).toBe(0);
+    });
 });

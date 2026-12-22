@@ -19,4 +19,10 @@ export class Account extends RootAggregate {
     public get balance(): number {
         return this.#balance;
     }
+
+    deposit(amount: number) {
+        if(!Number.isSafeInteger(amount) || amount <= 0) throw new Error("Deposit amount must be a positive integer (in cents)");
+        const depositedAmount = new MoneyDeposited(amount);
+        this.record(depositedAmount);
+    }
 }
