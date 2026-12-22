@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, IsNumber, IsPositive } from "class-validator";
+import { IsInt, IsNotEmpty, IsPositive } from "class-validator";
 import { DomainEvent } from "../../../shared/domain/domain-event";
 
 export class MoneyDeposited extends DomainEvent{
