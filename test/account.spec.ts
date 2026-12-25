@@ -1,5 +1,7 @@
 import { Account } from "../src/account/domain/account";
+import { InsufficientBalanceError } from "../src/account/domain/errors/insufficient-balance-error";
 import { MoneyDeposited } from "../src/account/domain/events/money-deposited";
+import { MoneyWithdrawn } from "../src/account/domain/events/money-withdrawn";
 
 describe("Account", () => {
     let testAccount: Account;
@@ -28,5 +30,31 @@ describe("Account", () => {
         expect(() => testAccount.deposit(amount)).toThrow();
         expect(testAccount.newEvents.length).toBe(0);
         expect(testAccount.balance).toBe(0);
+    });
+    it("Should withdraw the money from the account", () => {
+        testAccount.deposit(5000);
+        testAccount.withdraw(3000);
+        expect(testAccount.balance).toBe(2000);
+        expect(testAccount.newEvents[1]).toBeInstanceOf(MoneyWithdrawn);
+        expect(testAccount.newEvents[1]).toMatchObject({
+            type: "MoneyWithdrawn",
+            centsAmount: 3000,
+        });
+    });
+    it("Should throw InsufficientBalanceError", () => {
+        testAccount.deposit(1000);
+        expect(() => testAccount.withdraw(3000)).toThrow(InsufficientBalanceError);
+        expect(testAccount.balance).toBe(1000);
+    });
+    it("Should withdraw all the money from the account", () => {
+        testAccount.deposit(4000);
+        testAccount.withdraw(4000);
+        expect(testAccount.balance).toBe(0);
+    });
+    it.each([0, -5, NaN, 3.5])("Should deny the %p withdrawn without reducing the balance", (amount) => {
+        testAccount.deposit(4000);
+        expect(() => testAccount.withdraw(amount)).toThrow();
+        expect(testAccount.balance).toBe(4000);
+        expect(testAccount.newEvents.length).toBe(1);
     });
 });

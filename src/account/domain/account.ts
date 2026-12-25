@@ -1,6 +1,8 @@
 import { DomainEvent } from "../../shared/domain/domain-event";
 import { RootAggregate } from "../../shared/domain/root-aggregate";
+import { InsufficientBalanceError } from "./errors/insufficient-balance-error";
 import { MoneyDeposited } from "./events/money-deposited";
+import { MoneyWithdrawn } from "./events/money-withdrawn";
 
 export class Account extends RootAggregate {
     #balance: number;
@@ -14,10 +16,20 @@ export class Account extends RootAggregate {
         if(event instanceof MoneyDeposited){
             this.#balance += event.centsAmount;
         }
+        if(event instanceof MoneyWithdrawn){
+            this.#balance -= event.centsAmount;
+        }
     }
 
     public get balance(): number {
         return this.#balance;
+    }
+
+    withdraw(amount: number){
+        if(!Number.isSafeInteger(amount) || amount <= 0) throw new Error("Withdrawn amount must be a positive integer (in cents)");
+        if(amount > this.#balance) throw new InsufficientBalanceError(amount, this.#balance);
+        const withdrawnAmount = new MoneyWithdrawn(amount);
+        this.record(withdrawnAmount);
     }
 
     deposit(amount: number) {
