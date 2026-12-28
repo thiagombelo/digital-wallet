@@ -1,8 +1,10 @@
+import { EmptyError } from "rxjs";
 import { DomainEvent } from "../../shared/domain/domain-event";
 import { RootAggregate } from "../../shared/domain/root-aggregate";
 import { InsufficientBalanceError } from "./errors/insufficient-balance-error";
 import { MoneyDeposited } from "./events/money-deposited";
 import { MoneyWithdrawn } from "./events/money-withdrawn";
+import { EmptyHistoryError } from "./errors/empty-history-error";
 
 export class Account extends RootAggregate {
     #balance: number;
@@ -23,6 +25,11 @@ export class Account extends RootAggregate {
 
     public get balance(): number {
         return this.#balance;
+    }
+
+    public static fromHistory(streamId: string, events: readonly DomainEvent[]): Account{
+        if(events.length === 0) throw new EmptyHistoryError(streamId);
+        return new Account(streamId);
     }
 
     withdraw(amount: number){

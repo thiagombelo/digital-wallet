@@ -1,4 +1,5 @@
 import { Account } from "../src/account/domain/account";
+import { EmptyHistoryError } from "../src/account/domain/errors/empty-history-error";
 import { InsufficientBalanceError } from "../src/account/domain/errors/insufficient-balance-error";
 import { MoneyDeposited } from "../src/account/domain/events/money-deposited";
 import { MoneyWithdrawn } from "../src/account/domain/events/money-withdrawn";
@@ -56,5 +57,15 @@ describe("Account", () => {
         expect(() => testAccount.withdraw(amount)).toThrow();
         expect(testAccount.balance).toBe(4000);
         expect(testAccount.newEvents.length).toBe(1);
+    });
+    it("Should throw EmptyHistoryError", () => {
+        let error: unknown;
+        try{
+            Account.fromHistory("account-1", [])
+        } catch(e){
+            error = e;
+        }
+        expect(error).toBeInstanceOf(EmptyHistoryError);
+        expect((error as EmptyHistoryError).streamId).toBe("account-1");
     });
 });
