@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, IsPositive } from "class-validator";
+import { IsInt, IsNotEmpty, IsPositive, Max } from "class-validator";
 import { DomainEvent } from "../../../shared/domain/domain-event";
 
 export class MoneyDeposited extends DomainEvent{
@@ -8,6 +8,7 @@ export class MoneyDeposited extends DomainEvent{
     @IsInt()
     @IsNotEmpty()
     @IsPositive()
+    @Max(Number.MAX_SAFE_INTEGER)
     readonly centsAmount: number;
 
     constructor(centsAmount: number){
