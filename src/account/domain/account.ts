@@ -5,6 +5,8 @@ import { InsufficientBalanceError } from "./errors/insufficient-balance-error";
 import { MoneyDeposited } from "./events/money-deposited";
 import { MoneyWithdrawn } from "./events/money-withdrawn";
 import { EmptyHistoryError } from "./errors/empty-history-error";
+import { AccountCreated } from "./events/account-created";
+import { FirstEventNotAccountCreatedError } from "./errors/first-event-not-account-created-error";
 
 export class Account extends RootAggregate {
     #balance: number;
@@ -29,6 +31,7 @@ export class Account extends RootAggregate {
 
     public static fromHistory(streamId: string, events: readonly DomainEvent[]): Account{
         if(events.length === 0) throw new EmptyHistoryError(streamId);
+        if(!(events[0] instanceof AccountCreated)) throw new FirstEventNotAccountCreatedError(streamId, events[0].type);
         return new Account(streamId);
     }
 

@@ -1,5 +1,6 @@
 import { Account } from "../src/account/domain/account";
 import { EmptyHistoryError } from "../src/account/domain/errors/empty-history-error";
+import { FirstEventNotAccountCreatedError } from "../src/account/domain/errors/first-event-not-account-created-error";
 import { InsufficientBalanceError } from "../src/account/domain/errors/insufficient-balance-error";
 import { MoneyDeposited } from "../src/account/domain/events/money-deposited";
 import { MoneyWithdrawn } from "../src/account/domain/events/money-withdrawn";
@@ -67,5 +68,16 @@ describe("Account", () => {
         }
         expect(error).toBeInstanceOf(EmptyHistoryError);
         expect((error as EmptyHistoryError).streamId).toBe("account-1");
+    });
+    it("Should throw FirstEventNotAccountCreatedError", () => {
+        let error: unknown;
+        try{
+            Account.fromHistory("account-1", [new MoneyDeposited(4000)]);
+        } catch(e){
+            error = e;
+        }
+        expect(error).toBeInstanceOf(FirstEventNotAccountCreatedError);
+        expect((error as FirstEventNotAccountCreatedError).streamId).toBe("account-1");
+        expect((error as FirstEventNotAccountCreatedError).eventType).toBe("MoneyDeposited");
     });
 });
