@@ -1,4 +1,3 @@
-import { EmptyError } from "rxjs";
 import { DomainEvent } from "../../shared/domain/domain-event";
 import { RootAggregate } from "../../shared/domain/root-aggregate";
 import { InsufficientBalanceError } from "./errors/insufficient-balance-error";
@@ -7,11 +6,13 @@ import { MoneyWithdrawn } from "./events/money-withdrawn";
 import { EmptyHistoryError } from "./errors/empty-history-error";
 import { AccountCreated } from "./events/account-created";
 import { FirstEventNotAccountCreatedError } from "./errors/first-event-not-account-created-error";
+import { AccountCreatedRepeatedInStreamError } from "./errors/account-created-repeated-in-stream-error";
 
 export class Account extends RootAggregate {
     #balance: number;
+    #ownerId!: string;
 
-    constructor(id: string) {
+    private constructor(id: string) {
         super(id);
         this.#balance = 0;
     }
@@ -23,16 +24,34 @@ export class Account extends RootAggregate {
         if(event instanceof MoneyWithdrawn){
             this.#balance -= event.centsAmount;
         }
+        if(event instanceof AccountCreated) {
+            // this.#ownerId = event.ownerId;
+        }
     }
 
     public get balance(): number {
         return this.#balance;
     }
 
+    public get ownerId(): string {
+        return this.#ownerId;
+    }
+
     public static fromHistory(streamId: string, events: readonly DomainEvent[]): Account{
         if(events.length === 0) throw new EmptyHistoryError(streamId);
         if(!(events[0] instanceof AccountCreated)) throw new FirstEventNotAccountCreatedError(streamId, events[0].type);
-        return new Account(streamId);
+        for(let i = 1; i < events.length; i++){
+            if(events[i] instanceof AccountCreated) throw new AccountCreatedRepeatedInStreamError(streamId, i+1);
+        }
+        const account = new Account(streamId);
+        account.loadFromHistory(events);
+        return account;
+    }
+
+    static create(streamId: string, ownerId: string): Account {
+        const account = new Account(streamId);
+        account.record(new AccountCreated(ownerId));
+        return account;
     }
 
     withdraw(amount: number){
