@@ -25,7 +25,7 @@ export class Account extends RootAggregate {
             this.#balance -= event.centsAmount;
         }
         if(event instanceof AccountCreated) {
-            // this.#ownerId = event.ownerId;
+            this.#ownerId = event.ownerId;
         }
     }
 
