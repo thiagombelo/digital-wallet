@@ -1,7 +1,9 @@
 import { Account } from "../src/account/domain/account";
+import { AccountCreatedRepeatedInStreamError } from "../src/account/domain/errors/account-created-repeated-in-stream-error";
 import { EmptyHistoryError } from "../src/account/domain/errors/empty-history-error";
 import { FirstEventNotAccountCreatedError } from "../src/account/domain/errors/first-event-not-account-created-error";
 import { InsufficientBalanceError } from "../src/account/domain/errors/insufficient-balance-error";
+import { AccountCreated } from "../src/account/domain/events/account-created";
 import { MoneyDeposited } from "../src/account/domain/events/money-deposited";
 import { MoneyWithdrawn } from "../src/account/domain/events/money-withdrawn";
 
@@ -79,5 +81,35 @@ describe("Account", () => {
         expect(error).toBeInstanceOf(FirstEventNotAccountCreatedError);
         expect((error as FirstEventNotAccountCreatedError).streamId).toBe("account-1");
         expect((error as FirstEventNotAccountCreatedError).eventType).toBe("MoneyDeposited");
+    });
+    it("Should throw AccountCreatedRepeatedInStream", () => {
+        let error: unknown;
+        try{
+            Account.fromHistory("user-1", [new AccountCreated("user-1"), new MoneyDeposited(1000), new AccountCreated("user-1")]);
+        } catch (e) {
+            error = e;
+        }
+        expect(error).toBeInstanceOf(AccountCreatedRepeatedInStreamError);
+        expect((error as AccountCreatedRepeatedInStreamError).streamId).toBe("user-1");
+        expect((error as AccountCreatedRepeatedInStreamError).position).toBe(3);
+    });
+    it("Should create a valid account with events", () => {
+        const account = Account.fromHistory("account-1", [new AccountCreated("user-1"), new MoneyDeposited(4000)]);
+        expect(account.balance).toBe(4000);
+        expect(account.version).toBe(2);
+        expect(account.newEvents.length).toBe(0);
+        expect(account.ownerId).toBe("user-1");
+    });
+    it("Should create an Account", () => {
+        const account = Account.create("account-1", "user-1");
+        expect(account.ownerId).toBe("user-1");
+        expect(account.balance).toBe(0);
+        expect(account.newEvents.length).toBe(1);
+        expect(account.newEvents[0]).toBeInstanceOf(AccountCreated);
+        expect(account.version).toBe(0);
+        expect(account.newEvents[0]).toMatchObject({
+            type: "AccountCreated",
+            ownerId: "user-1",
+        });
     });
 });
