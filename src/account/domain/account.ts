@@ -7,6 +7,7 @@ import { EmptyHistoryError } from "./errors/empty-history-error";
 import { AccountCreated } from "./events/account-created";
 import { FirstEventNotAccountCreatedError } from "./errors/first-event-not-account-created-error";
 import { AccountCreatedRepeatedInStreamError } from "./errors/account-created-repeated-in-stream-error";
+import { UnknownEventError } from "./errors/unknown-event-error";
 
 export class Account extends RootAggregate {
     #balance: number;
@@ -21,11 +22,14 @@ export class Account extends RootAggregate {
         if(event instanceof MoneyDeposited){
             this.#balance += event.centsAmount;
         }
-        if(event instanceof MoneyWithdrawn){
+        else if(event instanceof MoneyWithdrawn){
             this.#balance -= event.centsAmount;
         }
-        if(event instanceof AccountCreated) {
+        else if(event instanceof AccountCreated) {
             this.#ownerId = event.ownerId;
+        }
+        else{
+            throw new UnknownEventError(this.id, event.type);
         }
     }
 

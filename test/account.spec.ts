@@ -3,9 +3,20 @@ import { AccountCreatedRepeatedInStreamError } from "../src/account/domain/error
 import { EmptyHistoryError } from "../src/account/domain/errors/empty-history-error";
 import { FirstEventNotAccountCreatedError } from "../src/account/domain/errors/first-event-not-account-created-error";
 import { InsufficientBalanceError } from "../src/account/domain/errors/insufficient-balance-error";
+import { UnknownEventError } from "../src/account/domain/errors/unknown-event-error";
 import { AccountCreated } from "../src/account/domain/events/account-created";
 import { MoneyDeposited } from "../src/account/domain/events/money-deposited";
 import { MoneyWithdrawn } from "../src/account/domain/events/money-withdrawn";
+import { DomainEvent } from "../src/shared/domain/domain-event";
+
+class RandomEvent extends DomainEvent {
+    type = "RandomEvent";
+
+    constructor(){
+        super();
+    }
+}
+
 
 describe("Account", () => {
     let testAccount: Account;
@@ -111,5 +122,16 @@ describe("Account", () => {
             type: "AccountCreated",
             ownerId: "user-1",
         });
+    });
+    it("Should throw UnknownEventError", () => {
+        let error: unknown;
+        try{
+        Account.fromHistory("account-1", [new AccountCreated("owner-1"), new RandomEvent()]);
+        } catch(e) {
+            error = e;
+        }
+        expect(error).toBeInstanceOf(UnknownEventError);
+        expect((error as UnknownEventError).streamId).toBe("account-1");
+        expect((error as UnknownEventError).eventType).toBe("RandomEvent");
     });
 });
