@@ -60,8 +60,8 @@ export class Account extends RootAggregate {
     }
 
     withdraw(amount: number, requesterId: string){
-        if(!Number.isSafeInteger(amount) || amount <= 0) throw new Error("Withdrawn amount must be a positive integer (in cents)");
         if(this.#ownerId !== requesterId) throw new NotAccountOwnerError(this.id, requesterId);
+        if(!Number.isSafeInteger(amount) || amount <= 0) throw new Error("Withdrawn amount must be a positive integer (in cents)");
         if(amount > this.#balance) throw new InsufficientBalanceError(amount, this.#balance);
         const withdrawnAmount = new MoneyWithdrawn(amount);
         this.record(withdrawnAmount);
