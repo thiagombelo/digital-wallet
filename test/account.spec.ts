@@ -169,4 +169,16 @@ describe("Account", () => {
         expect((error as NotAccountOwnerError).requesterId).toBe("owner-2");
         expect((error as NotAccountOwnerError).accountId).toBe("account-1");
     });
+    it.each([0, -5, NaN, 3.5])("Should throw NotAccountOwnerError even with an invalid input %s", (amount) => {
+        let error: unknown;
+        const account = Account.create("account-1", "owner-1");
+        try{
+            account.withdraw(amount, "owner-2")
+        } catch(e) {
+            error = e;
+        }
+        expect(error).toBeInstanceOf(NotAccountOwnerError);
+        expect((error as NotAccountOwnerError).requesterId).toBe("owner-2");
+        expect((error as NotAccountOwnerError).accountId).toBe("account-1");
+    });
 });
