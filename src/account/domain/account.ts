@@ -8,6 +8,7 @@ import { AccountCreated } from "./events/account-created";
 import { FirstEventNotAccountCreatedError } from "./errors/first-event-not-account-created-error";
 import { AccountCreatedRepeatedInStreamError } from "./errors/account-created-repeated-in-stream-error";
 import { UnknownEventError } from "./errors/unknown-event-error";
+import { NotAccountOwnerError } from "./errors/not-account-owner-error";
 
 export class Account extends RootAggregate {
     #balance: number;
@@ -58,8 +59,9 @@ export class Account extends RootAggregate {
         return account;
     }
 
-    withdraw(amount: number){
+    withdraw(amount: number, requesterId: string){
         if(!Number.isSafeInteger(amount) || amount <= 0) throw new Error("Withdrawn amount must be a positive integer (in cents)");
+        if(this.#ownerId !== requesterId) throw new NotAccountOwnerError(this.id, requesterId);
         if(amount > this.#balance) throw new InsufficientBalanceError(amount, this.#balance);
         const withdrawnAmount = new MoneyWithdrawn(amount);
         this.record(withdrawnAmount);

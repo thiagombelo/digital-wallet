@@ -3,6 +3,7 @@ import { AccountCreatedRepeatedInStreamError } from "../src/account/domain/error
 import { EmptyHistoryError } from "../src/account/domain/errors/empty-history-error";
 import { FirstEventNotAccountCreatedError } from "../src/account/domain/errors/first-event-not-account-created-error";
 import { InsufficientBalanceError } from "../src/account/domain/errors/insufficient-balance-error";
+import { NotAccountOwnerError } from "../src/account/domain/errors/not-account-owner-error";
 import { UnknownEventError } from "../src/account/domain/errors/unknown-event-error";
 import { AccountCreated } from "../src/account/domain/events/account-created";
 import { MoneyDeposited } from "../src/account/domain/events/money-deposited";
@@ -133,5 +134,39 @@ describe("Account", () => {
         expect(error).toBeInstanceOf(UnknownEventError);
         expect((error as UnknownEventError).streamId).toBe("account-1");
         expect((error as UnknownEventError).eventType).toBe("RandomEvent");
+    });
+    it("Should throw NotAccountOwnerError not InsufficientBalance", () => {
+        let error: unknown;
+        const account = Account.create("account-1", "owner-1");
+        try{
+            account.withdraw(2000, "owner-2");
+        } catch(e) {
+            error = e;
+        }
+        expect(error).toBeInstanceOf(NotAccountOwnerError);
+        expect((error as NotAccountOwnerError).accountId).toBe("account-1");
+        expect((error as NotAccountOwnerError).requesterId).toBe("owner-2");
+        expect(account.balance).toBe(0);
+        expect(account.newEvents[0]).toMatchObject({
+            type: "AccountCreated",
+            ownerId: "owner-1",
+        });
+        expect(account.newEvents.length).toBe(1);
+        expect((error as NotAccountOwnerError).message).not.toContain("owner-1");
+        expect((error as NotAccountOwnerError).message).not.toContain("owner-2");
+        expect((error as NotAccountOwnerError).message).not.toContain("account-1");
+    });
+    it("Should throw NotAccountOwnerError", () => {
+        let error: unknown;
+        let account = Account.create("account-1", "owner-1");
+        account.deposit(4000);
+        try{
+            account.withdraw(2000, "owner-2");
+        } catch (e) {
+            error = e;
+        }
+        expect(error).toBeInstanceOf(NotAccountOwnerError);
+        expect((error as NotAccountOwnerError).requesterId).toBe("owner-2");
+        expect((error as NotAccountOwnerError).accountId).toBe("account-1");
     });
 });
